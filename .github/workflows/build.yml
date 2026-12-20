@@ -2,6 +2,7 @@ name: Build
 
 on:
   push:
+    branches: ['ui-redesign-test']
     tags: ['v*']
   # Manual test builds. Artifacts only — the release job is gated on a tag
   # ref, so nothing started from here can ever publish a release.
