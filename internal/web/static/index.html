@@ -155,7 +155,7 @@
             <span class="profile-btn-name" id="profileBtnName">Set Up</span>
             <span class="profile-btn-arrow"><span class="plus" data-icon="profileToggle"></span></span>
           </button>
-          <button class="icon-btn feed-mirror-btn" onclick="navTo(\'mirror\')" title="Mirror" aria-label="Mirror" data-icon="navMirror"></button>
+          <button class="icon-btn feed-mirror-btn" onclick="navTo('mirror')" title="Mirror" aria-label="Mirror" data-icon="navMirror"></button>
           <button class="icon-btn" id="sidebarSettingsBtn" onclick="openSettings()" title="Settings" data-i18n-title="settings" data-icon="settings"></button>
           <button class="icon-btn" onclick="jumpToLog()" title="Log" data-i18n-title="sidebar_log"
             style="font-size:16px" data-icon="log"></button>
@@ -200,10 +200,16 @@
           <span class="saved-entry-icon" data-icon="bookmark"></span>
           <span class="saved-entry-name" data-i18n="saved_messages">Saved Messages</span>
           <span class="saved-badge" id="savedBadge" hidden></span>
-          <span class="feed-saved-pin" aria-hidden="true">⌁</span>
         </div>
         <div class="feed-empty-state">
-          <div class="feed-empty-icon" data-icon="antenna" aria-hidden="true"></div>
+          <div class="feed-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="76" height="76" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round">
+              <path d="M29 70a30 30 0 0 1 0-40M71 30a30 30 0 0 1 0 40"/>
+              <path d="M39 61a16 16 0 0 1 0-22M61 39a16 16 0 0 1 0 22"/>
+              <circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/>
+              <path d="M50 55v20"/>
+            </svg>
+          </div>
           <div class="feed-empty-title" data-i18n="no_channels">No channels yet</div>
           <div class="feed-empty-sub">برای شروع، کانال‌ها و فیدهای خود را راه‌اندازی کنید</div>
         </div>
