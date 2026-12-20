@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0a0f16">
   <meta name="theme-color" content="#0a0f16" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f1f4f9" media="(prefers-color-scheme: light)">
+  
   <title>thefeed</title>
   <script>
     if (typeof Android !== 'undefined') document.documentElement.classList.add('is-android-app');
@@ -15,14 +15,10 @@
     // the device's prefers-color-scheme. core.js keeps it live afterwards.
     (function () {
       try {
-        var p = localStorage.getItem('thefeed_theme') || 'system';
-        var resolved = (p === 'dark' || p === 'light') ? p
-          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', resolved);
-        // Paint the page background NOW, before the external stylesheets load,
-        // otherwise the browser shows its default white until base.css applies
-        // — a white flash on every (re)load. Must match theme.css --bg2.
-        document.documentElement.style.backgroundColor = (resolved === 'light') ? '#f1f4f9' : '#0a0f16';
+        var resolved = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('thefeed_theme', 'dark'); } catch (e) {}
+        document.documentElement.style.backgroundColor = '#0e1621';
       } catch (e) { }
     })();
   </script>
