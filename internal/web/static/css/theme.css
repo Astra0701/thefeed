@@ -1,0 +1,741 @@
+/* =====================================================================
+   THEFEED "SIGNAL" THEME
+   ---------------------------------------------------------------------
+   Pure visual layer. Loaded LAST (after nav.css) so it can restyle every
+   existing component without changing any markup, DOM id, class name,
+   inline handler or script. Removing this one <link> restores the
+   previous look exactly.
+
+   Design notes
+   - Palette: deep ink surfaces + a blue→cyan "signal" accent.
+   - Telegram-Android ergonomics: flat rows, 52px avatars, accent unread
+     pills, tonal active-tab capsule, tonal send button.
+   - Android-WebView safety: NO backdrop-filter, NO new animation on
+     scrolling content, transform/opacity-only transitions, no web fonts
+     (the app must never reach out to the internet for assets).
+   - System bars: core.js reads the computed --bg2 and hands it to
+     Android.setSystemBars(), which uses Color.parseColor(). --bg2 MUST
+     therefore stay a plain #rrggbb value.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. TOKENS
+   --------------------------------------------------------------------- */
+
+/* Shared (both themes). base.css re-declares the radius/shadow tokens
+   inside :root[data-theme="light"] with higher specificity, so the shared
+   block must use the same selector list to win in both themes. */
+:root,
+:root[data-theme="light"] {
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-fast: 120ms;
+  --motion: 200ms;
+  --motion-slow: 300ms;
+  --icon-size: 22px;
+  --nav-h: 60px;
+}
+
+:root {
+  --bg2: #0a0f16;
+  --sidebar-bg: #0a0f16;
+  --bg: #0c121b;
+  --surface: #121a26;
+  --surface2: #1a2433;
+  --border: #1b2535;
+  --hover: #161f2d;
+  --card-bg: #121a26;
+  --bg-elevated: #172131;
+
+  --text: #edf1f7;
+  --text-dim: #8693a6;
+  --text-secondary: #8693a6;
+
+  --accent: #3b82f6;
+  --accent-hover: #2f6fe4;
+  --accent-2: #22c1e0;
+  --accent-soft: rgba(59, 130, 246, .16);
+  --accent-glow: rgba(59, 130, 246, .28);
+  --send-color: #3b82f6;
+  --brand-grad: linear-gradient(135deg, #4f8df7 0%, #22b5e6 100%);
+
+  --success: #34c58a;
+  --error: #f0524f;
+  --amber: #f5a623;
+
+  --msg-in: #131c29;
+  --msg-out: #1b4a8f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, .38);
+  --shadow-lg: 0 12px 34px rgba(0, 0, 0, .55);
+  --focus-ring: 0 0 0 2px var(--bg2), 0 0 0 4px var(--accent);
+}
+
+:root[data-theme="light"] {
+  --bg2: #f1f4f9;
+  --sidebar-bg: #f1f4f9;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #e8edf5;
+  --border: #dfe5ee;
+  --hover: #e8eef7;
+  --card-bg: #ffffff;
+  --bg-elevated: #ffffff;
+
+  --text: #0f1722;
+  --text-dim: #66748a;
+  --text-secondary: #66748a;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4fd1;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(37, 99, 235, .11);
+  --accent-glow: rgba(37, 99, 235, .22);
+  --send-color: #2563eb;
+  --brand-grad: linear-gradient(135deg, #3b82f6 0%, #0ea5c9 100%);
+
+  --success: #1f9d6b;
+  --error: #dc3b38;
+  --amber: #d98a0b;
+
+  --msg-in: #ffffff;
+  --msg-out: #d9e7ff;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 34, .08);
+  --shadow-md: 0 6px 18px rgba(15, 23, 34, .10);
+  --shadow-lg: 0 12px 34px rgba(15, 23, 34, .16);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+/* Telegram-style selection / caret colour */
+:root { accent-color: var(--accent); }
+::selection { background: var(--accent-glow); }
+
+/* ---------------------------------------------------------------------
+   2. BOTTOM NAVIGATION  (floating capsule + tonal active indicator)
+   --------------------------------------------------------------------- */
+.nav-bar {
+  height: var(--nav-h);
+  border-radius: 28px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+  .nav-bar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + var(--safe-bottom));
+  }
+}
+
+@media (min-width: 769px) {
+  .nav-bar {
+    left: 12px;
+    width: calc(var(--sidebar-w, 320px) - 24px);
+    bottom: calc(12px + var(--safe-bottom));
+  }
+}
+
+.nav-bar::after { height: calc(14px + var(--safe-bottom)); }
+
+.nav-tab {
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--text); }
+
+/* Tonal capsule behind the active icon (Material-3 / Telegram Android). */
+.nav-tab::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 48px;
+  height: 30px;
+  margin-left: -24px;
+  border-radius: 15px;
+  background: var(--accent-soft);
+  opacity: 0;
+  transform: scale(.55);
+  transition: opacity var(--motion) var(--ease), transform var(--motion) var(--ease);
+  pointer-events: none;
+}
+
+.nav-tab.active::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.nav-tab .nav-ic {
+  position: relative;
+  z-index: 1;
+  margin-top: -1px;
+}
+
+.nav-tab.active .nav-ic {
+  color: var(--accent);
+  transform: none;
+}
+
+.nav-tab:active .nav-ic { transform: scale(.92); }
+
+.nav-badge {
+  border-color: var(--surface);
+  background: var(--error);
+}
+
+/* Content must clear the taller capsule. */
+.channel-list { padding-bottom: calc(94px + var(--safe-bottom)) !important; }
+.resolver-sidebar { padding-bottom: calc(94px + var(--safe-bottom)); }
+
+/* ---------------------------------------------------------------------
+   3. LIST HEADER (profile pill, round header buttons, search)
+   --------------------------------------------------------------------- */
+.profile-btn {
+  height: 44px;
+  padding: 4px 14px 4px 5px;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.profile-btn:hover { background: var(--hover); }
+
+.profile-btn-avatar {
+  width: 34px;
+  height: 34px;
+  background: var(--brand-grad);
+  font-size: 14px;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.profile-btn-arrow { color: var(--accent); }
+
+.sidebar-header .icon-btn {
+  color: var(--text-dim);
+}
+
+@media (max-width: 768px) {
+  .sidebar-header .icon-btn {
+    width: 44px;
+    height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .sidebar-header .icon-btn:active { background: var(--hover); }
+}
+
+.channel-search-toggle.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.search-wrap .sidebar-search,
+.sidebar-search {
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+
+.sidebar-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ---------------------------------------------------------------------
+   4. CHANNEL LIST  (flat rows, gradient avatars, quiet row actions)
+   --------------------------------------------------------------------- */
+.channel-section-title {
+  padding: 16px 16px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  color: var(--accent);
+}
+
+.ch-item,
+.saved-channel-entry {
+  gap: 12px;
+  padding: 9px 8px 9px 10px;
+  margin: 1px 0;
+  border-radius: 18px;
+  border-bottom: none;
+  transition: background var(--motion-fast) var(--ease);
+}
+
+.ch-item:hover,
+.saved-channel-entry:hover { background: var(--hover); }
+.ch-item:active,
+.saved-channel-entry:active { background: var(--surface2); }
+
+/* Active row = tonal tint (readable in both themes; no white-on-accent). */
+.ch-item.active,
+.saved-channel-entry.active { background: var(--accent-soft); }
+
+.ch-item.active .ch-name,
+.ch-item.active .ch-preview { color: var(--text); }
+.ch-item.active .ch-sub { color: var(--text-dim); }
+
+.ch-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--av, var(--brand-grad));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.ch-item.active .ch-avatar { background: var(--av, var(--brand-grad)); }
+
+/* Per-channel avatar colour from the label's first letter — deterministic,
+   so a channel keeps its colour when the list is re-ordered or pinned. */
+.ch-item[data-label^="a" i], .ch-item[data-label^="h" i], .ch-item[data-label^="o" i], .ch-item[data-label^="v" i] { --av: linear-gradient(135deg, #5b97f8, #2f6fe4); }
+.ch-item[data-label^="b" i], .ch-item[data-label^="i" i], .ch-item[data-label^="p" i], .ch-item[data-label^="w" i] { --av: linear-gradient(135deg, #34d1bf, #14958a); }
+.ch-item[data-label^="c" i], .ch-item[data-label^="j" i], .ch-item[data-label^="q" i], .ch-item[data-label^="x" i] { --av: linear-gradient(135deg, #9a7cf5, #6a4fd6); }
+.ch-item[data-label^="d" i], .ch-item[data-label^="k" i], .ch-item[data-label^="r" i], .ch-item[data-label^="y" i] { --av: linear-gradient(135deg, #f47cb4, #d0457f); }
+.ch-item[data-label^="e" i], .ch-item[data-label^="l" i], .ch-item[data-label^="s" i], .ch-item[data-label^="z" i] { --av: linear-gradient(135deg, #f8ac52, #dd7418); }
+.ch-item[data-label^="f" i], .ch-item[data-label^="m" i], .ch-item[data-label^="t" i] { --av: linear-gradient(135deg, #6bcf78, #36993f); }
+.ch-item[data-label^="g" i], .ch-item[data-label^="n" i], .ch-item[data-label^="u" i] { --av: linear-gradient(135deg, #44c6f4, #0a8fcc); }
+
+.ch-info { gap: 2px; }
+
+.ch-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.ch-sub {
+  font-size: 12.5px;
+  opacity: 1;
+  color: var(--text-dim);
+}
+
+.ch-preview:empty { display: none; }
+
+/* Unread pill — solid accent, readable in both themes. */
+.ch-badge {
+  display: inline-block;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  line-height: 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ch-item.active .ch-badge {
+  background: var(--accent);
+  color: #fff;
+}
+
+.ch-type-tag {
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+/* Row actions: quiet by default, loud only when ON. (Borders removed — the
+   two outlined circles per row were the busiest thing on the screen.) */
+.ch-autoupdate,
+.ch-pin {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  opacity: .42;
+}
+
+.ch-autoupdate .icon svg,
+.ch-pin .icon svg { width: 20px; height: 20px; }
+
+.ch-item:hover .ch-autoupdate,
+.ch-item:hover .ch-pin { opacity: .85; }
+
+.ch-autoupdate.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+  opacity: 1;
+}
+
+.ch-pin.on {
+  background: rgba(245, 166, 35, .16);
+  color: var(--amber);
+  border: none;
+  opacity: 1;
+}
+
+.ch-item.active .ch-autoupdate,
+.ch-item.active .ch-pin {
+  color: var(--text-dim);
+  border: none;
+}
+
+.ch-item.active .ch-autoupdate.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+}
+
+.ch-item.active .ch-pin.on {
+  background: rgba(245, 166, 35, .16);
+  color: var(--amber);
+  border: none;
+}
+
+/* Saved Messages entry shares the row geometry. */
+.saved-entry-icon {
+  width: 52px;
+  height: 52px;
+  background: var(--brand-grad);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+
+.saved-entry-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.saved-badge { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ---------------------------------------------------------------------
+   5. CHAT / POST VIEW
+   --------------------------------------------------------------------- */
+.chat-area > .chat-header,
+.tm-topbar {
+  border-radius: 22px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.chat-header-name,
+.tm-topbar-name {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.chat-header-sub,
+.tm-topbar-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.chat-header-avatar,
+.chat-header-avatar.is-saved {
+  background: var(--brand-grad);
+  color: #fff;
+}
+
+.chat-header .icon-btn,
+.tm-topbar .tm-refresh,
+.tm-topbar .tm-menu,
+.back-btn {
+  border-radius: 50%;
+  color: var(--text-dim);
+}
+
+.chat-header .icon-btn:hover,
+.tm-topbar .tm-refresh:hover,
+.back-btn:hover { background: var(--hover); color: var(--text); }
+
+.next-fetch-label {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--surface2);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.msg-search-bar input {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface2);
+  border: 1px solid transparent;
+}
+
+.msg-search-bar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Message bubbles */
+.messages { gap: 6px; padding: 10px 12px; }
+
+.msg {
+  padding: 8px 12px 5px;
+  border: none;
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+  background: var(--msg-in);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .18);
+}
+
+:root[data-theme="light"] .msg {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.msg.msg-outgoing {
+  background: var(--msg-out);
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 6px;
+}
+
+.msg-meta {
+  font-size: 11px;
+  opacity: .8;
+}
+
+.msg a { color: var(--accent); }
+
+.msg-date-sep { padding: 10px 0 4px; }
+
+.msg-date-sep span {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface2);
+  background: color-mix(in srgb, var(--surface2) 90%, transparent);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.floating-date {
+  border-radius: var(--radius-pill);
+  background: var(--surface2);
+  border: none;
+  font-weight: 600;
+}
+
+.msg-new-sep span {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.msg-gap-sep span { border-radius: var(--radius-pill); }
+
+.msg-highlight { animation-name: msg-highlight; }
+
+/* Composer */
+.send-panel {
+  padding: 8px 10px calc(8px + var(--safe-bottom, 0px));
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  gap: 8px;
+  align-items: center;
+}
+
+.send-input {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-md);
+  transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+
+.send-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.send-btn {
+  width: 46px;
+  height: 46px;
+  background: var(--brand-grad);
+  box-shadow: 0 4px 12px var(--accent-glow);
+  transition: transform var(--motion-fast) var(--ease);
+}
+
+.send-btn:hover { background: var(--brand-grad); filter: brightness(1.06); }
+.send-btn:active { transform: scale(.92); }
+
+.scroll-down-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+}
+
+.scroll-down-badge { background: var(--accent); color: #fff; }
+
+/* ---------------------------------------------------------------------
+   6. EMPTY STATES
+   --------------------------------------------------------------------- */
+.empty-state { gap: 14px; }
+
+.empty-state .big-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  opacity: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.empty-state p {
+  max-width: 260px;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------
+   7. BUTTONS, FORMS, DIALOGS
+   --------------------------------------------------------------------- */
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-outline {
+  border-color: var(--border);
+  background: transparent;
+}
+
+.form-group input:not([type=checkbox]),
+.form-group textarea,
+.form-group select {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface2);
+  border: 1px solid transparent;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: var(--surface);
+}
+
+.modal-overlay { background: rgba(4, 8, 14, .72); }
+
+:root[data-theme="light"] .modal-overlay { background: rgba(15, 23, 34, .42); }
+
+.modal {
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+}
+
+.modal h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.settings-section-title,
+.rs-label {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+#toast {
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---------------------------------------------------------------------
+   8. SETTINGS / RESOLVER / OTHER SIDEBAR PANES
+   --------------------------------------------------------------------- */
+.rs-item {
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.rs-item:hover { background: var(--hover); }
+.rs-item.active { background: var(--accent-soft); }
+
+.rs-head {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.settings-profiles-row {
+  border-radius: 18px;
+}
+
+/* ---------------------------------------------------------------------
+   9. SCROLLBARS  (thin, only where a pointer exists)
+   --------------------------------------------------------------------- */
+@media (hover: hover) {
+  * { scrollbar-width: thin; scrollbar-color: var(--surface2) transparent; }
+}
+
+/* ---------------------------------------------------------------------
+   10. MESSAGE FOOTER ACTIONS (Copy / Save)  — quiet text-style buttons
+   --------------------------------------------------------------------- */
+.msg-copy-btn {
+  border: none;
+  background: transparent;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  opacity: .85;
+}
+
+.msg-copy-btn:hover,
+.msg-copy-btn:active { background: var(--accent-soft); opacity: 1; }
+
+.msg-save-btn { color: var(--text-dim); }
