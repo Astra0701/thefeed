@@ -145,6 +145,7 @@
       <!-- Desktop-only drag handle to resize the sidebar (CSS hides on mobile). -->
       <div class="sidebar-resize" id="sidebarResize" aria-hidden="true"></div>
       <div class="sidebar-header">
+        <div class="feed-brandbar" aria-label="TheFeed"><div class="feed-brandbar-title">TheFeed</div><div class="feed-brandbar-sub">راه‌اندازی</div></div>
         <div class="sidebar-header-top">
           <button class="profile-btn" id="profileBtn" onclick="openProfiles()">
             <div class="profile-btn-avatar" id="profileBtnAvatar">?</div>
@@ -153,6 +154,7 @@
             <span class="profile-btn-name" id="profileBtnName">Set Up</span>
             <span class="profile-btn-arrow"><span class="plus" data-icon="profileToggle"></span></span>
           </button>
+          <button class="icon-btn feed-mirror-btn" onclick="navTo(\'mirror\')" title="Mirror" aria-label="Mirror" data-icon="navMirror"></button>
           <button class="icon-btn" id="sidebarSettingsBtn" onclick="openSettings()" title="Settings" data-i18n-title="settings" data-icon="settings"></button>
           <button class="icon-btn" onclick="jumpToLog()" title="Log" data-i18n-title="sidebar_log"
             style="font-size:16px" data-icon="log"></button>
@@ -197,9 +199,14 @@
           <span class="saved-entry-icon" data-icon="bookmark"></span>
           <span class="saved-entry-name" data-i18n="saved_messages">Saved Messages</span>
           <span class="saved-badge" id="savedBadge" hidden></span>
+          <span class="feed-saved-time">13:05</span>
+          <span class="feed-saved-pin" aria-hidden="true">⌁</span>
         </div>
-        <div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px" data-i18n="no_channels">No
-          channels yet</div>
+        <div class="feed-empty-state">
+          <div class="feed-empty-icon" data-icon="antenna" aria-hidden="true"></div>
+          <div class="feed-empty-title" data-i18n="no_channels">No channels yet</div>
+          <div class="feed-empty-sub">برای شروع، کانال‌ها و فیدهای خود را راه‌اندازی کنید</div>
+        </div>
       </div>
       <!-- BEGIN telemirror -->
       <!-- Mirror channel list — a swappable pane in the SHARED sidebar, shown
