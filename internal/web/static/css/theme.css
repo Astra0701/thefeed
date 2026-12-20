@@ -275,3 +275,39 @@ body { background-color: var(--bg2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* Permanent dark palette: the light preference is intentionally disabled. */
+:root,
+:root[data-theme="dark"],
+:root[data-theme="light"] {
+  color-scheme: dark;
+  --bg2: #0e1621;
+  --sidebar-bg: #111d2a;
+  --bg: #101923;
+  --surface: #182533;
+  --surface2: #1d2b3a;
+  --bg-elevated: #1d2b3a;
+  --border: rgba(190,215,235,.10);
+  --hover: rgba(130,180,215,.10);
+  --card-bg: #182533;
+  --text: #f2f6fa;
+  --text-dim: #91a2b3;
+  --text-secondary: #b0bfcc;
+  --accent: #339bd4;
+  --accent-hover: #268bc4;
+  --accent-2: #70c9c0;
+  --accent-soft: rgba(51,155,212,.17);
+  --accent-glow: rgba(51,155,212,.20);
+  --send-color: #339bd4;
+  --brand-grad: #339bd4;
+  --success: #55c5a0;
+  --error: #ef737d;
+  --amber: #eab45f;
+  --msg-in: #1d2b3a;
+  --msg-out: #214f70;
+  --shadow-sm: 0 2px 7px rgba(0,0,0,.18);
+  --shadow-md: 0 5px 16px rgba(0,0,0,.23);
+  --shadow-lg: 0 9px 26px rgba(0,0,0,.30);
+  --focus-ring: 0 0 0 3px rgba(51,155,212,.20);
+}
+html, body, #app, .app { background-color: #0e1621; color: #f2f6fa; }
