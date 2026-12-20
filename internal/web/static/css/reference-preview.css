@@ -57,3 +57,22 @@ html,body,#app,.app { background:#0e1621 !important; color:#f2f5f8 !important; }
 .nav-tab.active .nav-lb { color:#fff; }
 }
 @media (min-width:769px) { .feed-brandbar,.feed-mirror-btn,.feed-empty-state { display:none; } }
+
+/* Align the brand title on the same top row as the profile and action icons. */
+@media (max-width:768px) {
+  .sidebar-header { padding-top:14px; }
+  .feed-brandbar {
+    position:absolute;
+    top:25px;
+    left:50%;
+    z-index:2;
+    min-height:0;
+    padding:0;
+    transform:translateX(-50%);
+  }
+  .feed-brandbar-title { font-size:21px; }
+  .feed-brandbar-sub { margin-top:3px;font-size:10px; }
+  .sidebar-header-top { min-height:58px; }
+  .profile-btn { max-width:37%; }
+  .profile-btn-name { font-size:13px; }
+}
